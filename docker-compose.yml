@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: kyc-audit-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: kycaudit
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - kyc-audit-network
+
+  kyc-audit-server:
+    build:
+      context: ./kyc-audit-server
+      dockerfile: Dockerfile
+    container_name: kyc-audit-server
+    restart: unless-stopped
+    environment:
+      - SPRING_DATA_MONGODB_HOST=mongodb
+      - SPRING_DATA_MONGODB_PORT=27017
+      - SPRING_DATA_MONGODB_DATABASE=kycaudit
+      - EXTERNAL_KYC_API_BASE_URL=http://kyc-audit-server:8080/api/kyc
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mongodb
+    networks:
+      - kyc-audit-network
+    volumes:
+      - ./logs:/app/logs
+
+  manage-console:
+    build:
+      context: ./manage-console
+      dockerfile: Dockerfile
+    container_name: manage-console
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - kyc-audit-server
+    networks:
+      - kyc-audit-network
+
+networks:
+  kyc-audit-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
+    driver: local

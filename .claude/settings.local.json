@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(mkdir -p kyc-audit-serversrcmainjavacomkycaudit kyc-audit-serversrcmainresources kyc-audit-serversrctestjava)",
+      "Bash(mkdir -p kyc-audit-server/src/main/java/com/kycaudit kyc-audit-server/src/main/resources kyc-audit-server/src/test/java)",
+      "Bash(mkdir -p manage-console/src manage-console/public batch-processor/src/main/java/com/kycaudit/batch)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
